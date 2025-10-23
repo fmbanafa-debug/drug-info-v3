@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drug Information Form</title>
+    <!-- Use Tailwind CSS for a clean, modern, and responsive design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        /* Custom modal styles to avoid using alert() */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            max-width: 90%;
+            text-align: center;
+        }
+        .modal-close-btn {
+            margin-top: 1rem;
+            padding: 0.5rem 1.5rem;
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .modal-close-btn:hover {
+            background-color: #2563eb;
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <!-- Form Container -->
+    <div class="w-full max-w-2xl bg-white p-6 sm:p-10 rounded-3xl shadow-2xl">
+        <h1 class="text-3xl sm:text-4xl font-bold text-center text-gray-800 mb-4">Drug Information Form</h1>
+        <p class="text-center text-gray-500 mb-8 max-w-md mx-auto">Please fill out the form below to provide information about a specific drug. All fields are required unless noted.</p>
+
+        <!-- The main form -->
+        <form id="drugForm" class="space-y-6">
+
+            <!-- Age by Years -->
+            <div>
+                <label for="age" class="block text-sm font-medium text-gray-700 mb-1">Age (Years) <span class="text-red-500">*</span></label>
+                <select id="age" name="age" required
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200">
+                    <option value="" disabled selected>Select an age</option>
+                </select>
+            </div>
+
+            <!-- Gender -->
+            <div>
+                <label for="gender" class="block text-sm font-medium text-gray-700 mb-1">Gender <span class="text-red-500">*</span></label>
+                <select id="gender" name="gender" required
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200">
+                    <option value="" disabled selected>Select gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="non-binary">Non-binary</option>
+                    <option value="prefer-not-to-say">Prefer not to say</option>
+                </select>
+            </div>
+
+            <!-- Chronic Disease Category -->
+            <div>
+                <label for="category" class="block text-sm font-medium text-gray-700 mb-1">Chronic Disease Category <span class="text-red-500">*</span></label>
+                <select id="category" name="category" required
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200">
+                    <option value="" disabled selected>Select a category</option>
+                    <option value="cardiovascular">Cardiovascular Diseases</option>
+                    <option value="diabetes">Diabetes</option>
+                    <option value="respiratory">Respiratory Diseases</option>
+                    <option value="autoimmune">Autoimmune Diseases</option>
+                    <option value="neurological">Neurological Disorders</option>
+                    <option value="mental-health">Mental Health Conditions</option>
+                </select>
+            </div>
+
+            <!-- Drug Name -->
+            <div>
+                <label for="drugName" class="block text-sm font-medium text-gray-700 mb-1">Drug Name <span class="text-red-500">*</span></label>
+                <select id="drugName" name="drugName" required
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200">
+                    <option value="" disabled selected>Select a category first</option>
+                </select>
+            </div>
+
+            <!-- Dosage - Auto-filled -->
+            <div>
+                <label for="dosage" class="block text-sm font-medium text-gray-700 mb-1">Dosage (Auto-filled)</label>
+                <input type="text" id="dosage" name="dosage" readonly
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-100 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200"
+                    placeholder="e.g., 200mg">
+            </div>
+
+            <!-- Frequency - Auto-filled -->
+            <div>
+                <label for="frequency" class="block text-sm font-medium text-gray-700 mb-1">Frequency (Auto-filled)</label>
+                <input type="text" id="frequency" name="frequency" readonly
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-100 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200"
+                    placeholder="e.g., Once a day">
+            </div>
+
+            <!-- Reason for Use - Auto-filled (no longer required) -->
+            <div>
+                <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">Reason for Use (Auto-filled)</label>
+                <textarea id="reason" name="reason" rows="4" readonly
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-100 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200"
+                    placeholder="Describe why this drug is being used."></textarea>
+            </div>
+
+            <!-- Side Effects - Auto-filled -->
+            <div>
+                <label for="sideEffects" class="block text-sm font-medium text-gray-700 mb-1">Noticed Side Effects (Auto-filled)</label>
+                <textarea id="sideEffects" name="sideEffects" rows="4" readonly
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-100 text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200"
+                    placeholder="List any side effects experienced."></textarea>
+            </div>
+
+            <!-- Date Started -->
+            <div>
+                <label for="dateStarted" class="block text-sm font-medium text-gray-700 mb-1">Date Started</label>
+                <input type="date" id="dateStarted" name="dateStarted"
+                    class="mt-1 block w-full px-4 py-2 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors duration-200">
+            </div>
+
+            <!-- Disclaimer Checkbox -->
+            <div class="flex items-start">
+                <input type="checkbox" id="disclaimer" name="disclaimer" required
+                    class="mt-1 h-4 w-4 text-blue-600 rounded-md border-gray-300 focus:ring-blue-500">
+                <label for="disclaimer" class="ml-2 block text-sm text-gray-700">I acknowledge that this form is for informational purposes only and does not constitute medical advice. <span class="text-red-500">*</span></label>
+            </div>
+
+            <!-- Submit Button -->
+            <div class="text-center">
+                <button type="submit"
+                    class="w-full sm:w-auto px-8 py-3 bg-blue-600 text-white font-semibold rounded-full shadow-lg hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 transition-transform transform hover:scale-105">
+                    Submit Information
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Custom Modal for Success Message -->
+    <div id="successModal" class="modal-overlay">
+        <div class="modal-content">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">Submission Successful!</h2>
+            <p class="text-gray-600">Please check your email client. A new email with your form data should be ready to send.</p>
+            <button id="closeModalBtn" class="modal-close-btn">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Data structure for mapping categories to drug names (for dropdown population)
+        const drugData = {
+            "cardiovascular": ["Amlodipine", "Atorvastatin", "Lisinopril", "Metoprolol", "Warfarin", "Enalapril", "Losartan", "Hydrochlorothiazide", "Furosemide", "Digoxin", "Diltiazem", "Simvastatin", "Rosuvastatin"],
+            "diabetes": ["Metformin", "Insulin", "Glipizide", "Sitagliptin (Januvia)", "Liraglutide (Victoza)", "Semaglutide", "Canagliflozin", "Dapagliflozin", "Empagliflozin"],
+            "respiratory": ["Albuterol", "Fluticasone", "Montelukast (Singulair)", "Theophylline", "Budesonide/Formoterol (Symbicort)", "Tiotropium (Spiriva)", "Salmeterol", "Ipratropium"],
+            "autoimmune": ["Adalimumab (Humira)", "Infliximab (Remicade)", "Prednisone", "Methotrexate", "Etanercept (Enbrel)", "Rituximab", "Azathioprine", "Hydroxychloroquine"],
+            "neurological": ["Levodopa/Carbidopa", "Donepezil", "Gabapentin", "Memantine", "Pregabalin", "Topiramate", "Lamotrigine", "Duloxetine"],
+            "mental-health": ["Sertraline", "Fluoxetine", "Escitalopram (Lexapro)", "Citalopram", "Bupropion (Wellbutrin)", "Paroxetine", "Venlafaxine", "Quetiapine", "Lithium"]
+        };
+
+        // Data structure for detailed drug information (auto-fill source)
+        // NOTE: This is mock data, simulating "latest approved" information.
+        const drugDetails = {
+            // Cardiovascular
+            "Amlodipine": { dosage: "5mg - 10mg", frequency: "Once daily", reason: "Hypertension (High Blood Pressure)", sideEffects: "Swelling in ankles/feet, headache, flushing" },
+            "Atorvastatin": { dosage: "10mg - 80mg", frequency: "Once daily in the evening", reason: "High Cholesterol", sideEffects: "Muscle pain, diarrhea, nausea, liver dysfunction" },
+            "Lisinopril": { dosage: "10mg - 40mg", frequency: "Once daily", reason: "Hypertension, Heart Failure", sideEffects: "Persistent dry cough, dizziness, fatigue, angioedema (rare)" },
+            "Metoprolol": { dosage: "25mg - 100mg", frequency: "Once or twice daily", reason: "Hypertension, Angina, Heart Rate Control", sideEffects: "Tiredness, dizziness, slow heart rate, cold extremities" },
+            "Warfarin": { dosage: "Individualized (monitored by INR)", frequency: "Once daily", reason: "Prevent blood clots (Anticoagulation)", sideEffects: "Easy bruising, significant bleeding risks, purple toes syndrome" },
+            "Enalapril": { dosage: "5mg - 20mg", frequency: "Once or twice daily", reason: "Hypertension, Heart Failure", sideEffects: "Dry cough, fatigue, low blood pressure" },
+            "Losartan": { dosage: "25mg - 100mg", frequency: "Once daily", reason: "Hypertension, Diabetic Nephropathy", sideEffects: "Dizziness, upper respiratory infection, back pain" },
+            "Hydrochlorothiazide": { dosage: "12.5mg - 50mg", frequency: "Once daily", reason: "Hypertension, Edema (Diuretic)", sideEffects: "Electrolyte imbalance, increased urination, dizziness" },
+            "Furosemide": { dosage: "20mg - 80mg", frequency: "Once or twice daily", reason: "Edema, Heart Failure", sideEffects: "Dehydration, low potassium, hearing loss (rare with rapid IV use)" },
+            "Digoxin": { dosage: "0.125mg - 0.25mg", frequency: "Once daily", reason: "Heart Failure, Atrial Fibrillation", sideEffects: "Nausea, vomiting, vision changes (halos), arrhythmias" },
+            "Diltiazem": { dosage: "180mg - 360mg", frequency: "Once daily (extended release)", reason: "Angina, Hypertension, Arrhythmia", sideEffects: "Swelling of the feet/ankles, dizziness, headache" },
+            "Simvastatin": { dosage: "10mg - 40mg", frequency: "Once daily in the evening", reason: "High Cholesterol", sideEffects: "Muscle pain, diarrhea, elevated liver enzymes" },
+            "Rosuvastatin": { dosage: "5mg - 40mg", frequency: "Once daily", reason: "High Cholesterol", sideEffects: "Headache, nausea, myalgia (muscle aches)" },
+            
+            // Diabetes
+            "Metformin": { dosage: "500mg - 1000mg", frequency: "Twice daily with meals", reason: "Type 2 Diabetes Mellitus", sideEffects: "Nausea, vomiting, diarrhea, metallic taste, lactic acidosis (rare)" },
+            "Insulin": { dosage: "Individualized units", frequency: "Varies (Multiple times daily)", reason: "Type 1 & 2 Diabetes Mellitus", sideEffects: "Hypoglycemia, weight gain, injection site reactions" },
+            "Glipizide": { dosage: "5mg - 20mg", frequency: "Once or twice daily (before meals)", reason: "Type 2 Diabetes Mellitus (Sulfonylurea)", sideEffects: "Hypoglycemia, dizziness, headache, weight gain" },
+            "Sitagliptin (Januvia)": { dosage: "100mg", frequency: "Once daily", reason: "Type 2 Diabetes Mellitus (DPP-4 inhibitor)", sideEffects: "Upper respiratory infection, headache, joint pain, pancreatitis (rare)" },
+            "Liraglutide (Victoza)": { dosage: "0.6mg - 1.8mg", frequency: "Once daily subcutaneous injection", reason: "Type 2 Diabetes Mellitus (GLP-1 RA)", sideEffects: "Nausea, diarrhea, increased heart rate, risk of thyroid tumors (in animals)" },
+            "Semaglutide": { dosage: "0.25mg - 2mg", frequency: "Once weekly subcutaneous injection", reason: "Type 2 Diabetes Mellitus, Weight Management", sideEffects: "Nausea, vomiting, diarrhea, abdominal pain, delayed gastric emptying" },
+            "Canagliflozin": { dosage: "100mg - 300mg", frequency: "Once daily before first meal", reason: "Type 2 Diabetes Mellitus (SGLT2 inhibitor)", sideEffects: "Genital yeast infections, UTIs, increased urination" },
+            "Dapagliflozin": { dosage: "5mg - 10mg", frequency: "Once daily in the morning", reason: "Type 2 Diabetes, Heart Failure, CKD", sideEffects: "Genital yeast infections, volume depletion, thirst" },
+            "Empagliflozin": { dosage: "10mg - 25mg", frequency: "Once daily in the morning", reason: "Type 2 Diabetes Mellitus, Heart Failure", sideEffects: "UTIs, candidiasis, increased thirst" },
+
+            // Respiratory
+            "Albuterol": { dosage: "2 puffs", frequency: "Every 4-6 hours as needed", reason: "Bronchospasm (Asthma, COPD)", sideEffects: "Tremors, nervousness, headache, rapid heart rate" },
+            "Fluticasone": { dosage: "1-2 sprays per nostril", frequency: "Once daily", reason: "Allergic Rhinitis, Asthma prophylaxis (Inhaled)", sideEffects: "Nasal irritation, nosebleed, sore throat, oral thrush" },
+            "Montelukast (Singulair)": { dosage: "10mg", frequency: "Once daily in the evening", reason: "Asthma Prophylaxis, Allergic Rhinitis", sideEffects: "Headache, flu-like symptoms, mood changes (rare but serious)" },
+            "Theophylline": { dosage: "Individualized (dosed to plasma concentration)", frequency: "Once or twice daily", reason: "Asthma, COPD (Bronchodilator)", sideEffects: "Nausea, vomiting, restlessness, heart palpitations" },
+            "Budesonide/Formoterol (Symbicort)": { dosage: "2 inhalations", frequency: "Twice daily", reason: "Asthma, COPD", sideEffects: "Oral thrush, throat irritation, headache, voice changes" },
+            "Tiotropium (Spiriva)": { dosage: "2 inhalations", frequency: "Once daily", reason: "COPD, Asthma", sideEffects: "Dry mouth, upper respiratory tract infection, blurred vision" },
+            "Salmeterol": { dosage: "50mcg", frequency: "Twice daily", reason: "Long-acting maintenance therapy for Asthma/COPD", sideEffects: "Headache, muscle tremor, paradoxical bronchospasm" },
+            "Ipratropium": { dosage: "2 puffs", frequency: "Every 4-6 hours as needed", reason: "COPD, Asthma (Anticholinergic)", sideEffects: "Dry mouth, cough, nausea" },
+
+            // Autoimmune
+            "Adalimumab (Humira)": { dosage: "40mg", frequency: "Every other week subcutaneous injection", reason: "Rheumatoid Arthritis, Crohn's Disease, Psoriasis", sideEffects: "Injection site reactions, headache, increased risk of serious infection (TB, fungal)" },
+            "Infliximab (Remicade)": { dosage: "5mg/kg", frequency: "IV infusion (various schedules)", reason: "Rheumatoid Arthritis, Crohn's Disease, Ulcerative Colitis", sideEffects: "Infusion-related reactions, headache, fatigue, increased risk of infection" },
+            "Prednisone": { dosage: "Varies widely (e.g., 5mg-60mg)", frequency: "Once daily or tapered", reason: "Inflammation, Immune suppression", sideEffects: "Insomnia, weight gain, fluid retention, mood changes, increased blood glucose" },
+            "Methotrexate": { dosage: "7.5mg - 25mg", frequency: "Once weekly", reason: "Rheumatoid Arthritis, Psoriasis", sideEffects: "Nausea, fatigue, mouth sores, liver toxicity (requires monitoring)" },
+            "Etanercept (Enbrel)": { dosage: "50mg", frequency: "Once weekly subcutaneous injection", reason: "Rheumatoid Arthritis, Psoriatic Arthritis", sideEffects: "Injection site reactions, upper respiratory infection" },
+            "Rituximab": { dosage: "Individualized IV regimen", frequency: "Varies (e.g., every 6 months)", reason: "Rheumatoid Arthritis, Lymphoma", sideEffects: "Infusion reactions, fatigue, increased risk of infection" },
+            "Azathioprine": { dosage: "50mg - 200mg", frequency: "Once or twice daily", reason: "Immune suppression (for transplant or autoimmune disease)", sideEffects: "Nausea, vomiting, bone marrow suppression, liver toxicity" },
+            "Hydroxychloroquine": { dosage: "200mg - 400mg", frequency: "Once daily", reason: "Lupus, Rheumatoid Arthritis, Malaria prevention", sideEffects: "Nausea, diarrhea, irreversible retinal damage (requires annual eye exams)" },
+
+            // Neurological
+            "Levodopa/Carbidopa": { dosage: "Individualized", frequency: "Three to five times daily", reason: "Parkinson's Disease", sideEffects: "Dyskinesia, nausea, dizziness, orthostatic hypotension, confusion" },
+            "Donepezil": { dosage: "5mg - 10mg", frequency: "Once daily at bedtime", reason: "Alzheimer's Disease (Dementia)", sideEffects: "Nausea, vomiting, diarrhea, insomnia, bradycardia (slow heart rate)" },
+            "Gabapentin": { dosage: "300mg - 1200mg", frequency: "Three times daily", reason: "Neuropathic pain, Seizures", sideEffects: "Dizziness, drowsiness, ataxia (uncoordinated movement), peripheral edema" },
+            "Memantine": { dosage: "5mg - 10mg", frequency: "Twice daily", reason: "Moderate to severe Alzheimer's Disease", sideEffects: "Dizziness, headache, confusion, constipation" },
+            "Pregabalin": { dosage: "75mg - 300mg", frequency: "Twice daily", reason: "Neuropathic pain, Fibromyalgia, Seizures", sideEffects: "Dizziness, somnolence, peripheral edema, weight gain" },
+            "Topiramate": { dosage: "50mg - 400mg", frequency: "Twice daily", reason: "Seizures, Migraine Prophylaxis", sideEffects: "Paresthesia (tingling), cognitive slowing ('dopey'), weight loss" },
+            "Lamotrigine": { dosage: "Individualized titration (slowly increased)", frequency: "Once or twice daily", reason: "Seizures, Bipolar Disorder", sideEffects: "Dizziness, ataxia, blurred vision, Stevens-Johnson syndrome (rare but serious rash)" },
+            "Duloxetine": { dosage: "30mg - 120mg", frequency: "Once daily", reason: "Neuropathic pain, Major Depressive Disorder", sideEffects: "Nausea, dry mouth, insomnia, excessive sweating" },
+
+            // Mental Health
+            "Sertraline": { dosage: "50mg - 200mg", frequency: "Once daily", reason: "Depression, Anxiety, OCD", sideEffects: "Nausea, diarrhea, sexual dysfunction, insomnia, headache" },
+            "Fluoxetine": { dosage: "20mg - 60mg", frequency: "Once daily in the morning", reason: "Depression, OCD, Bulimia Nervosa", sideEffects: "Insomnia, headache, anxiety, nervousness, sexual dysfunction" },
+            "Escitalopram (Lexapro)": { dosage: "10mg - 20mg", frequency: "Once daily", reason: "Major Depressive Disorder, Generalized Anxiety Disorder", sideEffects: "Nausea, insomnia, sexual dysfunction, fatigue" },
+            "Citalopram": { dosage: "20mg - 40mg", frequency: "Once daily", reason: "Depression, Anxiety", sideEffects: "Nausea, dry mouth, excessive sweating, sexual dysfunction, QT prolongation risk" },
+            "Bupropion (Wellbutrin)": { dosage: "150mg - 450mg", frequency: "Once daily (XL)", reason: "Depression, Smoking Cessation", sideEffects: "Dry mouth, insomnia, agitation, lowered seizure threshold" },
+            "Paroxetine": { dosage: "20mg - 50mg", frequency: "Once daily", reason: "Depression, Anxiety, Panic Disorder", sideEffects: "Sexual dysfunction (high incidence), drowsiness, weight gain" },
+            "Venlafaxine": { dosage: "75mg - 375mg", frequency: "Once daily (XR)", reason: "Depression, Generalized Anxiety Disorder", sideEffects: "Nausea, dizziness, hypertension, headache, discontinuation syndrome" },
+            "Quetiapine": { dosage: "Varies widely (e.g., 25mg-800mg)", frequency: "Once or twice daily", reason: "Schizophrenia, Bipolar Disorder, Adjunctive Depression", sideEffects: "Drowsiness, dry mouth, weight gain, metabolic changes" },
+            "Lithium": { dosage: "900mg - 1800mg (dosed to plasma concentration)", frequency: "Twice daily", reason: "Bipolar Disorder (Mood Stabilizer)", sideEffects: "Tremor, increased thirst and urination, weight gain, hypothyroidism, kidney impairment" },
+        };
+
+        // Get references to elements
+        const form = document.getElementById('drugForm');
+        const ageSelect = document.getElementById('age');
+        const categorySelect = document.getElementById('category');
+        const drugNameSelect = document.getElementById('drugName');
+        const modal = document.getElementById('successModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        // Note: submittedDataContainer is no longer used for data display, but kept for error handling context
+
+        // Function to populate the Age dropdown with years from 1900 to the current year
+        function populateAgeDropdown() {
+            const currentYear = new Date().getFullYear();
+            for (let year = 1900; year <= currentYear; year++) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                ageSelect.appendChild(option);
+            }
+        }
+
+        // Function to populate the Drug Name dropdown based on the selected category
+        function populateDrugDropdown(category) {
+            // Clear existing options
+            drugNameSelect.innerHTML = '';
+            
+            // Add a default disabled option
+            const defaultOption = document.createElement('option');
+            defaultOption.value = "";
+            defaultOption.textContent = "Select a drug";
+            defaultOption.disabled = true;
+            defaultOption.selected = true;
+            drugNameSelect.appendChild(defaultOption);
+            
+            // Clear auto-filled fields when category changes
+            autoFillDrugDetails('');
+
+            if (category && drugData[category]) {
+                const sortedDrugs = drugData[category].sort();
+                sortedDrugs.forEach(drug => {
+                    const option = document.createElement('option');
+                    option.value = drug;
+                    option.textContent = drug;
+                    drugNameSelect.appendChild(option);
+                });
+            } else {
+                // If no category selected, show a message
+                drugNameSelect.innerHTML = '<option value="" disabled selected>Select a category first</option>';
+            }
+        }
+
+        // NEW: Function to auto-fill dosage, frequency, reason, and side effects
+        function autoFillDrugDetails(drugName) {
+            const details = drugDetails[drugName];
+            
+            // Get references to the auto-fill fields
+            const dosageField = document.getElementById('dosage');
+            const frequencyField = document.getElementById('frequency');
+            const reasonField = document.getElementById('reason');
+            const sideEffectsField = document.getElementById('sideEffects');
+
+            if (details) {
+                dosageField.value = details.dosage || '';
+                frequencyField.value = details.frequency || '';
+                reasonField.value = details.reason || '';
+                sideEffectsField.value = details.sideEffects || '';
+            } else {
+                // Clear fields if the drug is not found (or default option selected)
+                dosageField.value = '';
+                frequencyField.value = '';
+                reasonField.value = '';
+                sideEffectsField.value = '';
+            }
+        }
+
+
+        // Event listener for category change
+        categorySelect.addEventListener('change', (event) => {
+            const selectedCategory = event.target.value;
+            populateDrugDropdown(selectedCategory);
+        });
+
+        // NEW: Event listener for drug name change
+        drugNameSelect.addEventListener('change', (event) => {
+            const selectedDrug = event.target.value;
+            autoFillDrugDetails(selectedDrug);
+        });
+
+
+        // Event listener for form submission
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            // Simple validation check for required fields
+            const drugName = document.getElementById('drugName').value;
+            const disclaimer = document.getElementById('disclaimer').checked;
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const category = document.getElementById('category').value;
+
+            if (age === '' || gender === '' || category === '' || drugName === '' || !disclaimer) {
+                showModal('Please fill in all required fields and accept the disclaimer.');
+                return;
+            }
+
+            // Create an object to hold the form data (including auto-filled data)
+            const formData = {
+                age: age,
+                gender: gender,
+                category: category,
+                drugName: drugName,
+                // These are now auto-filled and read-only, but still included in the final data
+                dosage: document.getElementById('dosage').value.trim(),
+                frequency: document.getElementById('frequency').value.trim(),
+                reason: document.getElementById('reason').value.trim(),
+                sideEffects: document.getElementById('sideEffects').value.trim(),
+                dateStarted: document.getElementById('dateStarted').value
+            };
+
+            // Prepare email content
+            let emailBody = "Drug Information Form Submission:\n\n";
+            for (const key in formData) {
+                if (formData[key]) {
+                    const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+                    emailBody += `${label}: ${formData[key]}\n`;
+                }
+            }
+            
+            // Encode the email content for the mailto link
+            const subject = "Drug Information Form Submission";
+            const mailtoLink = `mailto:fmbanafa@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(emailBody)}`;
+
+            // Open the user's email client
+            window.location.href = mailtoLink;
+
+            // Show success modal
+            modal.style.display = 'flex';
+
+            // Reset the form fields after successful submission
+            form.reset();
+            // Reset the drug dropdown and clear the auto-filled fields
+            populateDrugDropdown('');
+        });
+
+        // Event listener to close the modal
+        closeModalBtn.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Function to show a simple modal (can be used for errors too)
+        function showModal(message) {
+            const modalTitle = modal.querySelector('h2');
+            const modalMessage = modal.querySelector('p');
+            
+            modalTitle.textContent = "Validation Error";
+            modalMessage.textContent = message;
+            
+            // Clear any old data content
+            const submittedData = document.getElementById('submittedData');
+            submittedData.innerHTML = '';
+
+            modal.style.display = 'flex';
+        }
+
+        // Initial setup on page load
+        populateAgeDropdown();
+
+    </script>
+</body>
+</html>
